@@ -1,0 +1,21 @@
+name: purchase_scanner_x
+description: PURCHASE SCANNER X - محرك تحليل المشتريات والاشتراكات
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  archive: ^3.6.1
+  file_picker: ^8.1.2
+
+dev_dependencies:
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

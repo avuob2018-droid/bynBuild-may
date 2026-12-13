@@ -1,0 +1,51 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # المشروع يحتوي على lib و pubspec فقط؛ نولّد مجلد android الرسمي ثم نستعيد ملفاتنا
+      - name: Generate Android platform
+        run: |
+          mkdir -p /tmp/keep
+          cp pubspec.yaml analysis_options.yaml /tmp/keep/
+          cp -r lib /tmp/keep/lib
+          flutter create --platforms=android --org com.purchasescanner --project-name purchase_scanner_x .
+          cp /tmp/keep/pubspec.yaml pubspec.yaml
+          cp /tmp/keep/analysis_options.yaml analysis_options.yaml
+          rm -rf lib test
+          cp -r /tmp/keep/lib lib
+          sed -i 's/android:label="[^"]*"/android:label="PURCHASE SCANNER X"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: purchase-scanner-x-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
